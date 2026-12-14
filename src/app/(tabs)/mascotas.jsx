@@ -5,6 +5,7 @@ import { TouchableOpacity } from 'react-native';
 import { useState, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, router } from 'expo-router';
+import { useRefrescar } from '../../refrescar';
 
 
 export default function MascotasScreen() {
@@ -12,33 +13,35 @@ export default function MascotasScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const cargarMascotas = useCallback(async () => {
+    try {
+      setError(null);
+      const uid = auth.currentUser.uid;
+      const snapshot = await get(ref(database, `mascotas/${uid}`));
+
+      if (snapshot.exists()) {
+        // Convertimos el objeto de Firebase en un array, guardando la key como id
+        const lista = Object.entries(snapshot.val())
+          .map(([id, valores]) => ({ id, ...valores }))
+          .filter((m) => m.activo !== false);
+        setMascotas(lista);
+      } else {
+        setMascotas([]);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-    async function cargarMascotas() {
-      try {
-        const uid = auth.currentUser.uid;
-         console.log('UID en mascotas:', uid);
-        const snapshot = await get(ref(database, `mascotas/${uid}`));
-
-        if (snapshot.exists()) {
-          const data = snapshot.val();
-          // Convertimos el objeto de Firebase en un array, guardando la key como id
-          const lista = Object.entries(data).map(([id, valores]) => ({ id, ...valores }));
-          setMascotas(lista);
-        } else {
-          setMascotas([]);
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    cargarMascotas();
-  }, [])
+      cargarMascotas();
+    }, [cargarMascotas])
   );
 
+  const refresco = useRefrescar(cargarMascotas);
 
   if (loading) {
     return (
@@ -64,12 +67,12 @@ export default function MascotasScreen() {
     <Ionicons name="add-circle" size={32} color="#F97316" />
   </TouchableOpacity>
 </View>
-      {mascotas.length === 0 ? (
-        <Text style={styles.vacio}>Todavía no tenés mascotas cargadas.</Text>
-      ) : (
+      {(
         <FlatList
           data={mascotas}
           keyExtractor={(item) => item.id}
+          refreshControl={refresco}
+          ListEmptyComponent={<Text style={styles.vacio}>Todavía no tenés mascotas cargadas.</Text>}
           renderItem={({ item }) => (
             <TouchableOpacity style={styles.card} onPress={() => router.push(`/mascota/${item.id}`)}>
               {item.foto && (

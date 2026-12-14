@@ -5,6 +5,8 @@ import { ref, push } from 'firebase/database';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { database, auth } from '../../firebaseConfig';
+import { validarMascota, avisar } from '../../api';
+import SelectorFoto from '../../components/selector-foto';
 
 export default function AgregarMascotaScreen() {
 
@@ -14,6 +16,7 @@ export default function AgregarMascotaScreen() {
   const [sexo, setSexo] = useState('');
   const [raza, setRaza] = useState('');
   const [fechaNacimiento, setFechaNacimiento] = useState('');
+  const [foto, setFoto] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -22,20 +25,28 @@ export default function AgregarMascotaScreen() {
 
 
   async function handleGuardar() {
-    setGuardando(true);
     setError(null);
+    const problema = validarMascota({ nombre, especie, sexo, fechaNacimiento });
+    if (problema) {
+      setError(problema);
+      avisar(problema);
+      return;
+    }
+    setGuardando(true);
 
     try {
       const uid = auth.currentUser.uid;
       await push(ref(database, `mascotas/${uid}`), {
-        nombre,
-        especie,
+        nombre: nombre.trim(),
+        especie: especie.trim().toLowerCase(),
         sexo,
-        raza,
-        fecha_nacimiento: fechaNacimiento,
+        raza: raza.trim(),
+        fecha_nacimiento: fechaNacimiento.trim(),
+        foto: foto || null,
+        created_at: new Date().toISOString(),
       });
 
-      router.back();
+      (router.canGoBack() ? router.back() : router.replace('/mascotas'));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -46,7 +57,7 @@ export default function AgregarMascotaScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
-        <TouchableOpacity style={styles.volver} onPress={() => router.back()}>
+        <TouchableOpacity style={styles.volver} onPress={() => (router.canGoBack() ? router.back() : router.replace('/mascotas'))}>
           <Ionicons name="arrow-back" size={24} color="#F97316" />
           <Text style={styles.volverTexto}>Volver</Text>
         </TouchableOpacity>
@@ -54,6 +65,8 @@ export default function AgregarMascotaScreen() {
         <Text style={styles.titulo}>Agregar mascota</Text>
 
         {error && <Text style={styles.error}>{error}</Text>}
+
+        <SelectorFoto valor={foto} onCambiar={setFoto} onQuitar={() => setFoto(null)} texto="foto" />
 
         <Text style={styles.label}>Nombre</Text>
         <TextInput style={styles.input} value={nombre} onChangeText={setNombre} placeholder="Nombre" />

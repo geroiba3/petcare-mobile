@@ -22,7 +22,8 @@ export default function DetalleMascotaScreen() {
         if (snapshot.exists()){
             setMascota(snapshot.val());
             }else {
-                setError }
+                setError('Mascota no encontrada.');
+            }
       } catch (err) {
         setError(err.message);
       } finally {
@@ -52,12 +53,16 @@ export default function DetalleMascotaScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <TouchableOpacity style={styles.volver} onPress={() => router.back()}>
+      <TouchableOpacity style={styles.volver} onPress={() => (router.canGoBack() ? router.back() : router.replace('/mascotas'))}>
         <Ionicons name="arrow-back" size={24} color="#F97316" />
         <Text style={styles.volverTexto}>Volver</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.editarBoton} onPress={() => router.push(`/mascota/${id}/editar`)}>
         <Text style={styles.editarTexto}>Editar</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.historialBoton} onPress={() => router.push(`/mascota/${id}/historial`)}>
+        <Ionicons name="document-text-outline" size={18} color="#F97316" />
+        <Text style={styles.historialTexto}>Ver historial médico</Text>
       </TouchableOpacity>
       <View style={styles.card}>
         {mascota.foto && (
@@ -133,4 +138,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   editarTexto: { color: '#fff', fontWeight: '700' },
+  historialBoton: {
+    flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8,
+    borderWidth: 1, borderColor: '#F97316', borderRadius: 10, paddingVertical: 10, marginBottom: 16,
+  },
+  historialTexto: { color: '#F97316', fontWeight: '700' },
 });

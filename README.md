@@ -1,56 +1,124 @@
-# Welcome to your Expo app 👋
+# 🐾 PetCare Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App móvil de **PetCare**, la plataforma de cuidado de mascotas. Está hecha con React Native y Expo, y usa el mismo servidor que la web.
 
-## Get started
+Proyecto de tesis de **Ailén Barbagiovanni** y **Geronimo Ibañez** — Escuela Da Vinci, Buenos Aires (2026).
 
-1. Install dependencies
+| | |
+|---|---|
+| 🌐 Web en producción | https://petcare-gnqq.onrender.com/ |
+| 💻 Repositorio de la web y la API | https://github.com/geroiba3/petcare |
 
-   ```bash
-   npm install
-   ```
+> El servidor está en el plan gratuito de Render: **la primera pantalla puede tardar hasta 1 minuto** en responder si estuvo sin uso.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## ✨ Qué se puede hacer en la app
 
-In the output, you'll find options to open the app in a
+Al iniciar sesión se muestra un **Panel principal** que cambia según el rol. Cada rol ve solamente lo que usa.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Dueño de mascota
+- Registrarse, iniciar sesión (correo y contraseña, o Google) y recuperar el acceso.
+- Gestionar sus **mascotas**, con foto.
+- Ver el **historial médico** de cada mascota, **agregar registros** y descargarlo en PDF.
+- Buscar **veterinarias** (llamar, ver el mapa y cómo llegar) y **sacar turno**.
+- Ver turnos próximos y anteriores, con la dirección de la veterinaria, y cancelarlos.
+- Editar el perfil (datos y foto) y cambiar la contraseña.
+- Participar en el **Foro** de la comunidad.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Veterinario
+- **Agenda** con los turnos pendientes y cierre de la consulta.
+- **Mis pacientes**: historial de las mascotas que atendió.
+- **Agendar turnos** para un paciente, buscando al dueño por nombre.
+- **Mi horario** de atención.
+- Perfil y Foro.
 
-## Get a fresh project
+### Administrador
+- Panel con resumen general.
+- Gestión de **usuarios** (rol, activar o desactivar, asignar veterinaria) y de **veterinarias**.
+- Perfil y Foro (puede moderar publicaciones).
 
-When you're ready, run:
+---
 
-```bash
-npm run reset-project
+## 🧱 Tecnologías
+
+- [Expo](https://expo.dev) (SDK 57) y React Native 0.86
+- [Expo Router](https://docs.expo.dev/router/introduction/): navegación basada en archivos (`src/app`)
+- Firebase (Authentication y Realtime Database) mediante el SDK `firebase`
+- API REST de PetCare (Laravel) para turnos, perfil, historial, veterinarias y foro
+
+### Cómo funciona el inicio de sesión
+1. La app envía el correo y la contraseña a `POST /api/login` del servidor.
+2. El servidor devuelve un *custom token* de Firebase y la app abre sesión con `signInWithCustomToken`.
+3. En cada pedido a la API, la app envía el token de identidad: `Authorization: Bearer <token>`.
+
+La dirección del servidor se define en `src/api.js` (`WEB_BASE`).
+
+---
+
+## 🗂️ Estructura
+
+```
+src/
+  app/
+    (auth)/        Inicio de sesión y registro
+    (tabs)/        Pestañas: Inicio, Mascotas, Veterinarias, Turnos/Agenda, Perfil
+    mascota/       Alta, edición, historial y registros
+    turno/         Sacar turno
+    vet/           Pacientes, horario y agendar para un paciente
+    admin/         Panel, usuarios y veterinarias
+    cuenta/        Editar perfil y cambiar contraseña
+    foro/          Foro de la comunidad
+  components/      Componentes compartidos (agenda, historial, selector de foto)
+  api.js           Cliente de la API y utilidades
+  rol.js           Rol del usuario que inició sesión
+  firebaseConfig.js
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-### Other setup steps
+## 🚀 Puesta en marcha
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Requisitos
+- [Node.js](https://nodejs.org) 20 o superior y npm
+- Git
 
-## Learn more
+### Pasos
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+git clone https://github.com/geroiba3/petcare-mobile.git
+cd petcare-mobile
+npm install
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Después, en la terminal:
 
-## Join the community
+- Presioná **`w`** para abrir la app en el navegador (`http://localhost:8081`). Para verla como celular, abrí las herramientas del navegador (Ctrl+Shift+I) y activá el modo dispositivo (Ctrl+Shift+M).
+- O escaneá el código QR con **Expo Go** en tu celular.
 
-Join our community of developers creating universal apps.
+> ⚠️ **iPhone:** la versión de Expo Go de la App Store puede ir por detrás del SDK que usa este proyecto. Si Expo Go se cierra al abrir la app, probala en el navegador o con una compilación propia.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Generar el APK (Android)
+
+La app se compila con [EAS Build](https://docs.expo.dev/build/introduction/) desde la cuenta de Expo del proyecto:
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+Al terminar, Expo entrega un enlace para descargar el APK. Hay que **volver a generarlo cada vez que cambia el código** de la app.
+
+---
+
+## 🔒 Seguridad
+
+La app no contiene claves secretas: la clave de Firebase del cliente es pública por diseño y el acceso a los datos se controla con el token de cada usuario. Las credenciales del servidor viven solo en la web (Render).
+
+---
+
+## 📄 Licencia
+
+Proyecto educativo.

@@ -32,6 +32,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PetCare necesita acceder a tus fotos para elegir la foto de tu perfil o de tu mascota."
+        }
       ]
     ],
     "experiments": {
