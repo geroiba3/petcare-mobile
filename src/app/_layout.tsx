@@ -53,6 +53,7 @@ export default function RootLayout() {
       <Stack.Screen name="cuenta/password" />
       <Stack.Screen name="vet/pacientes" />
       <Stack.Screen name="vet/paciente" />
+      <Stack.Screen name="vet/registro" />
       <Stack.Screen name="vet/completar" />
       <Stack.Screen name="vet/horario" />
       <Stack.Screen name="vet/agendar" />
